@@ -41,6 +41,7 @@
 
   var els = {
     form: document.getElementById("booking-form"),
+    navBrand: document.getElementById("nav-brand"),
     businessName: document.getElementById("business-name"),
     businessSubtitle: document.getElementById("business-subtitle"),
     businessAddress: document.getElementById("business-address"),
@@ -57,6 +58,13 @@
     clientPhone: document.getElementById("client-phone"),
     clientNotes: document.getElementById("client-notes"),
     nameError: document.getElementById("name-error"),
+    summaryService: document.getElementById("summary-service"),
+    summaryDurationRow: document.getElementById("summary-duration-row"),
+    summaryDuration: document.getElementById("summary-duration"),
+    summaryDate: document.getElementById("summary-date"),
+    summaryTime: document.getElementById("summary-time"),
+    summaryPriceRow: document.getElementById("summary-price-row"),
+    summaryPrice: document.getElementById("summary-price"),
     messagePreview: document.getElementById("message-preview"),
     formErrors: document.getElementById("form-errors"),
     btnCopy: document.getElementById("btn-copy"),
@@ -282,6 +290,9 @@
 
   function renderHeaderAndFooter() {
     document.title = "Agendamento — " + config.nome;
+    if (els.navBrand) {
+      els.navBrand.textContent = config.nome;
+    }
     els.businessName.textContent = config.nome;
 
     els.businessSubtitle.textContent = config.subtitulo;
@@ -366,24 +377,7 @@
         if (hasPrice) {
           var price = document.createElement("span");
           price.className = "service-price";
-          price.appendChild(
-            createSvgIcon(
-              [
-                {
-                  tag: "path",
-                  attrs: {
-                    d: "M12.6 3H5a2 2 0 0 0-2 2v7.6a2 2 0 0 0 .6 1.4l6.4 6.4a2 2 0 0 0 2.8 0l7.6-7.6a2 2 0 0 0 0-2.8L14 3.6a2 2 0 0 0-1.4-.6Z"
-                  }
-                },
-                { tag: "circle", attrs: { cx: "7.5", cy: "7.5", r: "1.2" } }
-              ],
-              12,
-              1.9
-            )
-          );
-          var priceText = document.createElement("span");
-          priceText.textContent = String(service.preco);
-          price.appendChild(priceText);
+          price.textContent = String(service.preco);
           bottomRow.appendChild(price);
         }
 
@@ -524,7 +518,64 @@
     );
   }
 
+  function setSummaryValue(el, value, emptyLabel) {
+    if (!el) {
+      return;
+    }
+    if (value) {
+      el.textContent = value;
+      el.classList.remove("is-empty");
+    } else {
+      el.textContent = emptyLabel;
+      el.classList.add("is-empty");
+    }
+  }
+
+  function formatShortDate(date) {
+    return (
+      DIAS_CURTOS[date.getDay()] +
+      ", " +
+      pad2(date.getDate()) +
+      "/" +
+      pad2(date.getMonth() + 1) +
+      "/" +
+      date.getFullYear()
+    );
+  }
+
+  function updateSummaryRows() {
+    var service = getSelectedService();
+    var dateStatus = getDateStatus();
+
+    setSummaryValue(
+      els.summaryService,
+      service ? String(service.nome || "Serviço") : "",
+      "Não selecionado"
+    );
+
+    var duration = service && service.duracao ? String(service.duracao) : "";
+    if (els.summaryDurationRow) {
+      els.summaryDurationRow.hidden = !duration;
+    }
+    setSummaryValue(els.summaryDuration, duration, "—");
+
+    setSummaryValue(
+      els.summaryDate,
+      dateStatus.valid && dateStatus.date ? formatShortDate(dateStatus.date) : "",
+      "Não selecionada"
+    );
+
+    setSummaryValue(els.summaryTime, state.time, "Não selecionado");
+
+    var price = service && service.preco ? String(service.preco) : "";
+    if (els.summaryPriceRow) {
+      els.summaryPriceRow.hidden = !price;
+    }
+    setSummaryValue(els.summaryPrice, price, "—");
+  }
+
   function updatePreviewAndLink() {
+    updateSummaryRows();
     var message = buildMessage();
     els.messagePreview.textContent = message;
 

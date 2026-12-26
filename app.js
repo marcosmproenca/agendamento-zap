@@ -246,6 +246,40 @@
     return "https://wa.me/" + config.whatsapp + "?text=" + encodeURIComponent(message);
   }
 
+  function createSvgIcon(paths, size, strokeWidth) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", String(size));
+    svg.setAttribute("height", String(size));
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", String(strokeWidth || 1.9));
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "icon");
+
+    paths.forEach(function (spec) {
+      var shape = document.createElementNS(ns, spec.tag);
+      Object.keys(spec.attrs).forEach(function (attr) {
+        shape.setAttribute(attr, spec.attrs[attr]);
+      });
+      svg.appendChild(shape);
+    });
+
+    return svg;
+  }
+
+  function toggleMetaItem(el, value) {
+    el.textContent = value;
+    el.hidden = !value;
+    var wrap = el.closest ? el.closest(".hero-meta-item") : null;
+    if (wrap) {
+      wrap.hidden = !value;
+    }
+  }
+
   function renderHeaderAndFooter() {
     document.title = "Agendamento — " + config.nome;
     els.businessName.textContent = config.nome;
@@ -253,11 +287,8 @@
     els.businessSubtitle.textContent = config.subtitulo;
     els.businessSubtitle.hidden = !config.subtitulo;
 
-    els.businessAddress.textContent = config.endereco;
-    els.businessAddress.hidden = !config.endereco;
-
-    els.businessHours.textContent = config.horarioAtendimento;
-    els.businessHours.hidden = !config.horarioAtendimento;
+    toggleMetaItem(els.businessAddress, config.endereco);
+    toggleMetaItem(els.businessHours, config.horarioAtendimento);
 
     els.openDaysHint.textContent = formatOpenDaysText();
 
@@ -285,17 +316,78 @@
       btn.setAttribute("role", "radio");
       btn.setAttribute("aria-checked", id === state.serviceId ? "true" : "false");
 
+      var topRow = document.createElement("span");
+      topRow.className = "service-card-top";
+
       var title = document.createElement("span");
       title.className = "service-name";
       title.textContent = String(service.nome || "Serviço");
-      btn.appendChild(title);
+      topRow.appendChild(title);
 
-      var metaText = formatServiceMeta(service);
-      if (metaText) {
-        var meta = document.createElement("span");
-        meta.className = "service-meta";
-        meta.textContent = metaText;
-        btn.appendChild(meta);
+      var check = document.createElement("span");
+      check.className = "service-check";
+      check.setAttribute("aria-hidden", "true");
+      check.appendChild(
+        createSvgIcon(
+          [{ tag: "path", attrs: { d: "m6 12.5 4 4 8-9" } }],
+          13,
+          2.6
+        )
+      );
+      topRow.appendChild(check);
+      btn.appendChild(topRow);
+
+      var hasDuration = Boolean(service.duracao);
+      var hasPrice = Boolean(service.preco);
+
+      if (hasDuration || hasPrice) {
+        var bottomRow = document.createElement("span");
+        bottomRow.className = "service-card-bottom";
+
+        if (hasDuration) {
+          var duration = document.createElement("span");
+          duration.className = "service-duration";
+          duration.appendChild(
+            createSvgIcon(
+              [
+                { tag: "circle", attrs: { cx: "12", cy: "12", r: "9" } },
+                { tag: "path", attrs: { d: "M12 7.5v4.5l3 1.8" } }
+              ],
+              14,
+              1.9
+            )
+          );
+          var durationText = document.createElement("span");
+          durationText.textContent = String(service.duracao);
+          duration.appendChild(durationText);
+          bottomRow.appendChild(duration);
+        }
+
+        if (hasPrice) {
+          var price = document.createElement("span");
+          price.className = "service-price";
+          price.appendChild(
+            createSvgIcon(
+              [
+                {
+                  tag: "path",
+                  attrs: {
+                    d: "M12.6 3H5a2 2 0 0 0-2 2v7.6a2 2 0 0 0 .6 1.4l6.4 6.4a2 2 0 0 0 2.8 0l7.6-7.6a2 2 0 0 0 0-2.8L14 3.6a2 2 0 0 0-1.4-.6Z"
+                  }
+                },
+                { tag: "circle", attrs: { cx: "7.5", cy: "7.5", r: "1.2" } }
+              ],
+              12,
+              1.9
+            )
+          );
+          var priceText = document.createElement("span");
+          priceText.textContent = String(service.preco);
+          price.appendChild(priceText);
+          bottomRow.appendChild(price);
+        }
+
+        btn.appendChild(bottomRow);
       }
 
       btn.addEventListener("click", function () {

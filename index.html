@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solicitação de agendamento</title>
+  <meta name="description" content="Monte um pedido de agendamento e envie diretamente pelo WhatsApp.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1 id="business-name" class="business-name">Clínica Centro</h1>
+        <p id="business-subtitle" class="business-subtitle">Solicitação de agendamento com hora marcada</p>
+      </div>
+      <div class="business-meta">
+        <p id="business-address"></p>
+        <p id="business-hours"></p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <form id="booking-form" class="layout" novalidate>
+      <div class="steps">
+        <section class="card" aria-labelledby="step-service-title">
+          <div class="step-head">
+            <span class="step-number" aria-hidden="true">1</span>
+            <h2 id="step-service-title">Serviço</h2>
+          </div>
+          <div id="service-list" class="service-grid" role="radiogroup" aria-labelledby="step-service-title"></div>
+          <p id="service-error" class="field-error" hidden></p>
+        </section>
+
+        <section class="card" aria-labelledby="step-date-title">
+          <div class="step-head">
+            <span class="step-number" aria-hidden="true">2</span>
+            <h2 id="step-date-title">Data</h2>
+          </div>
+          <div class="field">
+            <label for="date-input">Dia desejado</label>
+            <input id="date-input" name="data" type="date" required>
+            <p id="open-days-hint" class="field-hint"></p>
+            <div id="date-warning" class="notice notice-warn" role="alert" hidden></div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="step-time-title">
+          <div class="step-head">
+            <span class="step-number" aria-hidden="true">3</span>
+            <h2 id="step-time-title">Horário preferido</h2>
+          </div>
+          <div id="time-list" class="time-grid" role="group" aria-labelledby="step-time-title"></div>
+          <p id="time-closed-note" class="field-hint" hidden>Selecione um dia de atendimento para escolher um horário.</p>
+          <p id="time-error" class="field-error" hidden></p>
+        </section>
+
+        <section class="card" aria-labelledby="step-client-title">
+          <div class="step-head">
+            <span class="step-number" aria-hidden="true">4</span>
+            <h2 id="step-client-title">Seus dados</h2>
+          </div>
+          <div class="field">
+            <label for="client-name">Nome <span class="required-mark" aria-hidden="true">*</span></label>
+            <input id="client-name" name="nome" type="text" autocomplete="name" maxlength="100" placeholder="Seu nome completo" required>
+            <p id="name-error" class="field-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="client-phone">Telefone <span class="optional-mark">(opcional)</span></label>
+            <input id="client-phone" name="telefone" type="tel" autocomplete="tel" maxlength="30" placeholder="(41) 99999-0000">
+          </div>
+          <div class="field">
+            <label for="client-notes">Observações <span class="optional-mark">(opcional)</span></label>
+            <textarea id="client-notes" name="observacoes" rows="3" maxlength="400" placeholder="Ex.: primeira vez no local, preferência de profissional, dúvida rápida."></textarea>
+          </div>
+        </section>
+      </div>
+
+      <aside class="summary-column" aria-label="Resumo do pedido">
+        <div class="card summary-card">
+          <h2 class="summary-title">Resumo da mensagem</h2>
+          <p class="summary-lead">Confira o texto exatamente como será enviado no WhatsApp.</p>
+
+          <pre id="message-preview" class="message-preview" aria-live="polite"></pre>
+
+          <div class="notice notice-info">
+            O envio abre o WhatsApp com o pedido preenchido. O agendamento só fica confirmado após a resposta do estabelecimento.
+          </div>
+
+          <div id="form-errors" class="notice notice-error" role="alert" hidden></div>
+
+          <div class="actions">
+            <button id="btn-send" type="submit" class="btn btn-primary">Enviar pedido pelo WhatsApp</button>
+            <button id="btn-copy" type="button" class="btn btn-secondary">Copiar mensagem</button>
+          </div>
+
+          <p id="action-feedback" class="action-feedback" role="status" aria-live="polite" hidden></p>
+
+          <p id="direct-link-wrap" class="direct-link-wrap" hidden>
+            Se o navegador não abriu o WhatsApp automaticamente,
+            <a id="direct-wa-link" href="#" target="_blank" rel="noopener noreferrer">abra o link direto</a>.
+          </p>
+        </div>
+      </aside>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p id="footer-notice"></p>
+      <p id="footer-brand"></p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
